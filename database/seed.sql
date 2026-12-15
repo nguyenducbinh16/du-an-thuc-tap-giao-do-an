@@ -1,8 +1,4 @@
--- ============================================================================
--- SCRIPT DỮ LIỆU MẪU KIỂM THỬ (SEED DATA) - 21 BẢNG POSTGRESQL
--- Dự án: Hệ thống Giao thức ăn nhanh Trực tuyến Đa nền tảng
--- Sinh viên thực hiện: Nguyễn Đức Bình — Nhóm 2
--- ============================================================================
+
 
 -- 1. Người dùng (1 Admin, 2 Chủ quán, 2 Tài xế, 2 Khách hàng)
 INSERT INTO users (full_name, email, phone, password_hash, role, status) VALUES
