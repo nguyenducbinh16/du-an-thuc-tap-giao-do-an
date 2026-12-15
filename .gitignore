@@ -1,0 +1,20 @@
+﻿# IntelliJ & Java
+.idea/
+*.iml
+backend/target/
+
+# VS Code & OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node / React
+web/node_modules/
+web/dist/
+.env
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
