@@ -1,7 +1,3 @@
--- SCRIPT KHỞI TẠO CƠ SỞ DỮ LIỆU POSTGRESQL (15 BẢNG)
--- Dự án: Hệ thống Giao thức ăn nhanh Trực tuyến Đa nền tảng (Web & App Flutter)
--- Sinh viên thực hiện: Nguyễn Đức Bình — Nhóm 2
-
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
