@@ -26,9 +26,7 @@
 - [13. Tài liệu](#13-tài-liệu)
 - [14. Đóng góp](#14-đóng-góp)
 - [15. Đội ngũ](#15-đội-ngũ)
-- [16. Giấy phép](#16-giấy-phép)
 
----
 
 ## 1. Giới thiệu
 
@@ -285,8 +283,4 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 - **Thời gian thực hiện**: 14/12/2026 - 19/02/2027
 - **Repository**: `https://github.com/nguyenducbinh16/du-an-thuc-tap-giao-do-an`
 
----
 
-## 16. Giấy phép
-
-Dự án phục vụ mục đích học tập và thực tập phát triển phần mềm tại Rikkei Education.
