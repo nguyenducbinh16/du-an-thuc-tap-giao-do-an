@@ -277,7 +277,7 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 
 | Thành viên | Vai trò | Phạm vi phụ trách |
 |---|---|---|
-| **Nguyễn Đức Bình** | Full-stack Developer (Thực hiện độc lập) | Phân tích thiết kế hệ thống (SRS, ERD 21 bảng), phát triển Backend (Spring Boot), Web Frontend, Mobile App và triển khai Render/Vercel |
+| **Nguyễn Đức Bình** | (Thực hiện độc lập) | Phân tích thiết kế hệ thống (SRS, ERD 21 bảng), phát triển Backend (Spring Boot), Web Frontend, Mobile App và triển khai Render/Vercel |
 
 - **Đơn vị thực tập**: Rikkei Education (IOC / LMS-PM)
 - **Thời gian thực hiện**: 14/12/2026 - 19/02/2027
