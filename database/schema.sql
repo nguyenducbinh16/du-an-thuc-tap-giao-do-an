@@ -1,7 +1,3 @@
--- SCRIPT KHỞI TẠO CƠ SỞ DỮ LIỆU POSTGRESQL (15 BẢNG)
--- Dự án: Hệ thống Giao thức ăn nhanh Trực tuyến Đa nền tảng (Web & App Flutter)
--- Sinh viên thực hiện: Nguyễn Đức Bình — Nhóm 2
-
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -22,9 +18,8 @@ DROP TABLE IF EXISTS restaurants CASCADE;
 DROP TABLE IF EXISTS driver_profiles CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- ============================================================================
+
 -- NHÓM 1: NGƯỜI DÙNG & ĐỐI TÁC
--- ============================================================================
 
 -- 1. Bảng Người dùng (users)
 CREATE TABLE users (
@@ -70,9 +65,9 @@ CREATE TABLE restaurants (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- ============================================================================
+
 -- NHÓM 2: THỰC ĐƠN & TÙY CHỌN ĐA TẦNG
--- ============================================================================
+
 
 -- 4. Bảng Danh mục món ăn (categories)
 CREATE TABLE categories (
@@ -114,9 +109,9 @@ CREATE TABLE option_items (
     is_available BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- ============================================================================
+
 -- NHÓM 3: KHUYẾN MÃI & ĐƠN HÀNG
--- ============================================================================
+
 
 -- 8. Bảng Mã giảm giá (vouchers)
 CREATE TABLE vouchers (
@@ -176,9 +171,9 @@ CREATE TABLE order_items (
     total_price DECIMAL(12, 2) NOT NULL CHECK (total_price >= 0)
 );
 
--- ============================================================================
+
 -- NHÓM 4: THỜI GIAN THỰC & VẬN HÀNH
--- ============================================================================
+
 
 -- 11. Bảng Tin nhắn Chat (order_messages)
 CREATE TABLE order_messages (
@@ -215,9 +210,9 @@ CREATE TABLE driver_chatbot_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- ============================================================================
+
 -- NHÓM 5: TÀI CHÍNH & ĐÁNH GIÁ
--- ============================================================================
+
 
 -- 14. Bảng Giao dịch ví & Đối soát (wallet_transactions)
 CREATE TABLE wallet_transactions (
@@ -244,25 +239,6 @@ CREATE TABLE reviews (
     comment TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
-
--- ============================================================================
--- TẠO INDEX TỐI ƯU TRUY VẤN
--- ============================================================================
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_phone ON users(phone);
-CREATE INDEX idx_driver_profiles_online ON driver_profiles(is_online);
-CREATE INDEX idx_restaurants_owner ON restaurants(owner_id);
-CREATE INDEX idx_menu_items_restaurant ON menu_items(restaurant_id);
-CREATE INDEX idx_orders_customer ON orders(customer_id);
-CREATE INDEX idx_orders_driver ON orders(driver_id);
-CREATE INDEX idx_orders_restaurant ON orders(restaurant_id);
-CREATE INDEX idx_orders_status ON orders(status);
-CREATE INDEX idx_order_items_order ON order_items(order_id);
-CREATE INDEX idx_order_messages_order ON order_messages(order_id);
-CREATE INDEX idx_order_incidents_order ON order_incidents(order_id);
-CREATE INDEX idx_wallet_transactions_user ON wallet_transactions(user_id);
-
-
 
 
 -- 16. Bảng Địa chỉ giao hàng của người dùng (user_addresses)
@@ -333,6 +309,22 @@ CREATE TABLE notifications (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+
+-- TẠO INDEX TỐI ƯU TRUY VẤN
+
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_phone ON users(phone);
+CREATE INDEX idx_driver_profiles_online ON driver_profiles(is_online);
+CREATE INDEX idx_restaurants_owner ON restaurants(owner_id);
+CREATE INDEX idx_menu_items_restaurant ON menu_items(restaurant_id);
+CREATE INDEX idx_orders_customer ON orders(customer_id);
+CREATE INDEX idx_orders_driver ON orders(driver_id);
+CREATE INDEX idx_orders_restaurant ON orders(restaurant_id);
+CREATE INDEX idx_orders_status ON orders(status);
+CREATE INDEX idx_order_items_order ON order_items(order_id);
+CREATE INDEX idx_order_messages_order ON order_messages(order_id);
+CREATE INDEX idx_order_incidents_order ON order_incidents(order_id);
+CREATE INDEX idx_wallet_transactions_user ON wallet_transactions(user_id);
 -- INDEX TỐI ƯU CHO 6 BẢNG BỔ SUNG
 CREATE INDEX idx_user_addresses_user ON user_addresses(user_id);
 CREATE INDEX idx_payments_order ON payments(order_id);
