@@ -1,0 +1,15 @@
+server:
+  port: 8081
+
+spring:
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:ChangeThisSecretKeyToAtLeast32CharactersLongForHMACSHA256}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}

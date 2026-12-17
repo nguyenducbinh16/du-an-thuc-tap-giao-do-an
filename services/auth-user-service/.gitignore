@@ -1,0 +1,31 @@
+Set-Location "D:\DuAnThucTap"
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+
+$gitignore = @'
+# Compiled / Build artifacts
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Maven wrapper jar (neu khong muon day)
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets / env
+.env
+*.local
+application-secret.yml
+'@
+
+if (-not (Test-Path "$PWD\.gitignore")) {
+    [System.IO.File]::WriteAllText("$PWD\.gitignore", $gitignore, $utf8)
+}

@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fastfood_delivery
+    username: postgres
+    password: 123456
+
+app:
+  jwt:
+    secret: LocalDevSecretKeyForJwtSigningMustBeAtLeast32CharsLong!
+    expiration-ms: 86400000
