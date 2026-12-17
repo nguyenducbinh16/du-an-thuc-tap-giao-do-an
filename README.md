@@ -2,7 +2,7 @@
 
 > Nền tảng đặt và giao thức ăn nhanh trực tuyến theo kiến trúc **Microservices** kết nối **Khách hàng**, **Nhà hàng đối tác**, **Tài xế giao hàng** và **Quản trị viên hệ thống** trên cơ sở dữ liệu PostgreSQL 18.1 (21 bảng), phân quyền chặt chẽ và sẵn sàng triển khai trên Render và Vercel.
 
-![Status](https://img.shields.io/badge/status-Microservices%20Plan-brightgreen) ![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.1-4169E1?logo=postgresql) ![JWT](https://img.shields.io/badge/Auth-JWT%20Stateless-orange) ![Deploy](https://img.shields.io/badge/Deploy-Render%20%2B%20Vercel-black)
+![Status](https://img.shields.io/badge/status-auth--user--service%20Ready-brightgreen) ![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.1-4169E1?logo=postgresql) ![JWT](https://img.shields.io/badge/Auth-JWT%20Stateless-orange) ![Deploy](https://img.shields.io/badge/Deploy-Render%20%2B%20Vercel-black)
 
 ## Mục lục
 
@@ -34,13 +34,16 @@ Hành trình xử lý một đơn hàng trên hệ thống:
 Khách đặt món (CUSTOMER) -> Nhà hàng xác nhận & chuẩn bị (RESTAURANT) -> Tài xế nhận & giao (DRIVER) -> Hoàn tất & Đánh giá
 ```
 
+* **Repository:** `https://github.com/nguyenducbinh16/du-an-thuc-tap-giao-do-an.git`
+* **Nhánh hiện tại:** `feat/backend-base-project`
+
 ### Vai trò người dùng
 
 | Vai trò | Mã vai trò (`role`) | Cách đăng nhập và phạm vi hoạt động |
 | --- | --- | --- |
 | Khách hàng | `CUSTOMER` | Đăng nhập qua `customer-app` bằng email/mật khẩu (JWT). Tìm kiếm nhà hàng & món ăn, nhập địa chỉ thủ công hoặc GPS, đặt đơn, áp dụng mã giảm giá, theo dõi đơn, xác nhận giao hàng và đánh giá |
 | Nhà hàng | `RESTAURANT` | Đăng nhập cổng Web Portal qua JWT. Quản lý hồ sơ quán, khung giờ hoạt động, danh mục, thực đơn/món ăn/topping, tồn kho, tiếp nhận và xử lý đơn hàng |
-| Tài xế | `DRIVER` | Đăng nhập qua `driver-app` bằng JWT. Quản lý hồ sơ tài xế, trạng thái nhận đơn, cập nhật vị trí định kỳ, nhận đơn, xác minh OTP/QR, đối soát COD và xem thu nhập |
+| Tài xế | `DRIVER` | Đăng nhập qua `driver-app` bằng JWT. Quản lý hồ sơ tài xế, bật/tắt trạng thái online (`is_online`), cập nhật vị trí GPS (`current_lat`, `current_lng`, `last_location_at`), nhận đơn, xác minh OTP/QR, đối soát COD và xem thu nhập |
 | Quản trị viên | `ADMIN` | Đăng nhập cổng Web Admin qua JWT. Kiểm duyệt nhà hàng/tài xế, quản lý người dùng, danh mục, khuyến mãi, xử lý đơn/giao hàng bất thường và giám sát hệ thống |
 
 ---
@@ -49,13 +52,31 @@ Khách đặt món (CUSTOMER) -> Nhà hàng xác nhận & chuẩn bị (RESTAURA
 
 Hệ thống được phân tách thành **5 Microservices độc lập** theo đúng miền nghiệp vụ:
 
-| \# | Microservice | Trách nhiệm chính |
-| --- | --- | --- |
-| 1 | `auth-user-service` | Đăng ký, đăng nhập, cấp & kiểm tra JWT stateless (`CUSTOMER`, `RESTAURANT`, `DRIVER`, `ADMIN`), kiểm tra quyền sở hữu tài nguyên, quản lý hồ sơ, sổ địa chỉ (GPS/nhập tay), trạng thái tài xế, ví/thu nhập & đối soát COD |
-| 2 | `restaurant-service` | Quản lý nhà hàng, khung giờ mở cửa, bán kính/khu vực giao, danh mục, món ăn, topping, kiểm soát tồn kho (trừ/khóa suất cuối) & tìm kiếm/lọc/sắp xếp/gợi ý |
-| 3 | `order-payment-service` | Tính khoảng cách/phí ship, kiểm tra đơn tối thiểu & mã giảm giá, tính tổng tiền, máy trạng thái đơn (`version` chống xung đột), thanh toán COD/online, `idempotency_key` chống thanh toán trùng & hoàn tiền |
-| 4 | `dispatch-tracking-service` | Tìm tài xế gần nhất & phân phối đơn, khóa giao dịch tránh 1 đơn có 2 tài xế, giới hạn thời gian nhận/giao đơn, tuyến đường & ETA, tối ưu nhiều đơn, phát hiện giao hàng bất thường, xác minh OTP/QR, cập nhật vị trí định kỳ/mất mạng & ẩn vị trí sau khi đơn hoàn thành |
-| 5 | `interaction-admin-service` | Đẩy/lưu thông báo 7 sự kiện cho 4 vai trò, đánh giá cửa hàng & tài xế, phát hiện đơn bất thường, báo cáo sự cố, phê duyệt đối tác & giám sát hệ thống |
+| # | Microservice | Port | Trạng thái | Trách nhiệm chính |
+| --- | --- | :---: | :---: | :--- |
+| 1 | `auth-user-service` | `8081` | **Đã hoàn thiện & đẩy Git (`feat/backend-base-project`)** | Đăng ký, đăng nhập, đổi mật khẩu, đăng xuất JWT stateless (`CUSTOMER`, `RESTAURANT`, `DRIVER`, `ADMIN`), kiểm tra quyền sở hữu tài nguyên, quản lý hồ sơ (`GET/PUT /api/v1/users/me`), sổ địa chỉ (`GET/POST/DELETE /api/v1/users/me/addresses` với cờ `isManualAddress` & kiểm tra tọa độ GPS), trạng thái tài xế (`GET/PUT /api/v1/drivers/me/status`), cập nhật vị trí GPS (`PATCH /api/v1/drivers/me/location`), ví/thu nhập & đối soát COD |
+| 2 | `restaurant-service` | `8082` | Sắp triển khai | Quản lý nhà hàng, khung giờ mở cửa, bán kính/khu vực giao, danh mục, món ăn, topping, kiểm soát tồn kho (trừ/khóa suất cuối) & tìm kiếm/lọc/sắp xếp/gợi ý |
+| 3 | `order-payment-service` | `8083` | Chưa triển khai | Tính khoảng cách/phí ship, kiểm tra đơn tối thiểu & mã giảm giá, tính tổng tiền, máy trạng thái đơn (`version` chống xung đột), thanh toán COD/online, `idempotency_key` chống thanh toán trùng & hoàn tiền |
+| 4 | `dispatch-tracking-service` | `8084` | Chưa triển khai | Tìm tài xế gần nhất & phân phối đơn, khóa giao dịch tránh 1 đơn có 2 tài xế, giới hạn thời gian nhận/giao đơn, tuyến đường & ETA, tối ưu nhiều đơn, phát hiện giao hàng bất thường, xác minh OTP/QR, cập nhật vị trí định kỳ/mất mạng & ẩn vị trí sau khi đơn hoàn thành |
+| 5 | `interaction-admin-service` | `8085` | Chưa triển khai | Đẩy/lưu thông báo 7 sự kiện cho 4 vai trò, đánh giá cửa hàng & tài xế, phát hiện đơn bất thường, báo cáo sự cố, phê duyệt đối tác & giám sát hệ thống |
+
+### Danh sách API đã triển khai trên `auth-user-service` (`http://localhost:8081`)
+
+| Nhóm | Method | Endpoint | Quyền | Mô tả |
+| :--- | :--- | :--- | :---: | :--- |
+| Health | `GET` | `/api/v1/health` | Public | Kiểm tra trạng thái hoạt động của `auth-user-service` |
+| Auth | `POST` | `/api/v1/auth/register` | Public | Đăng ký tài khoản mới |
+| Auth | `POST` | `/api/v1/auth/login` | Public | Đăng nhập, trả về JWT token (`data.token`) |
+| Auth | `POST` | `/api/v1/auth/change-password` | Bearer Token | Đổi mật khẩu tài khoản hiện tại |
+| Auth | `POST` | `/api/v1/auth/logout` | Public / Bearer | Đăng xuất stateless JWT (trả `200 OK`, client xóa token phía client) |
+| User | `GET` | `/api/v1/users/me` | Bearer Token | Xem thông tin hồ sơ người dùng hiện tại |
+| User | `PUT` | `/api/v1/users/me` | Bearer Token | Cập nhật thông tin hồ sơ (`fullName`, `phone`, `avatarUrl`) |
+| Address | `GET` | `/api/v1/users/me/addresses` | Bearer Token | Lấy danh sách địa chỉ giao hàng (ưu tiên `isDefault = true`) |
+| Address | `POST` | `/api/v1/users/me/addresses` | Bearer Token | Thêm địa chỉ mới (hỗ trợ `isManualAddress`, kiểm tra GPS `[-90, 90]` / `[-180, 180]`) |
+| Address | `DELETE` | `/api/v1/users/me/addresses/{id}` | Bearer Token | Xóa địa chỉ theo `id` (kiểm tra quyền sở hữu `user_id`) |
+| Driver | `GET` | `/api/v1/drivers/me/status` | `ROLE_DRIVER` | Xem trạng thái `isOnline`, xe, tọa độ GPS và thống kê đơn/COD (`driver_profiles`) |
+| Driver | `PUT` | `/api/v1/drivers/me/status` | `ROLE_DRIVER` | Bật/tắt `isOnline`, cập nhật thông tin xe & tọa độ GPS (`last_location_at`) |
+| Driver | `PATCH` | `/api/v1/drivers/me/location` | `ROLE_DRIVER` | Cập nhật vị trí GPS (`current_lat`, `current_lng`) và thời điểm `last_location_at` |
 
 ### Thuật toán và chức năng phía Tài xế (`DRIVER`)
 
@@ -75,7 +96,7 @@ Hệ thống được phân tách thành **5 Microservices độc lập** theo �
 | 12 | Xác minh giao hàng | Xác nhận giao hàng bằng OTP hoặc mã QR. |
 | 13 | Tính tỷ lệ hoàn thành | Tính tỷ lệ đơn giao thành công và đơn bị hủy. |
 | 14 | Đánh giá tài xế | Tính điểm đánh giá dựa trên phản hồi khách hàng. |
-| 15 | Quản lý trạng thái tài xế | Xác định tài xế đang rảnh, đang nhận đơn hay đang giao hàng. |
+| 15 | Quản lý trạng thái tài xế | Bật/tắt `isOnline`, cập nhật vị trí GPS (`PATCH /api/v1/drivers/me/location`) và xác định trạng thái rảnh/nhận đơn/giao hàng. |
 
 ### Thuật toán và chức năng phía Khách hàng (`CUSTOMER`)
 
@@ -103,7 +124,7 @@ Hệ thống được phân tách thành **5 Microservices độc lập** theo �
 * **Phân quyền sở hữu tài nguyên**: Khách hàng không được truy cập API quản lý cửa hàng; cửa hàng không được xem/sửa đơn hàng của cửa hàng khác; tài xế chỉ được xem đơn được phân công; quản trị viên quản lý theo chính sách hệ thống.
 * **Thanh toán, hoàn tiền & đối soát COD**: COD thu tiền khi nhận hàng; thanh toán online kiểm tra kết quả giao dịch; thanh toán thất bại không ghi nhận đã thanh toán; dùng `idempotency_key` chống thanh toán trùng để không cộng tiền hai lần; xác định điều kiện hoàn tiền khi hủy đơn; mã giảm giá không vượt giới hạn sử dụng; tách tiền hàng và tiền công tài xế; đối soát việc tài xế nộp lại tiền thu hộ COD.
 * **Xử lý tranh chấp đồng thời**: Ngăn cả hai tài xế cùng nhận một đơn hoặc một đơn có hai người giao; ngăn dữ liệu đơn hàng bị sai khi hai thiết bị cùng chỉnh sửa hoặc cửa hàng xác nhận cùng lúc khách yêu cầu hủy; xử lý an toàn khi hai khách cùng mua món cuối cùng hoặc khách bấm thanh toán nhiều lần.
-* **GPS, khoảng cách & quyền riêng tư vị trí**: Cho phép khách nhập địa chỉ thủ công nếu không lấy được GPS; kiểm tra tọa độ GPS hợp lệ; phân biệt khoảng cách đường chim bay và khoảng cách đường đi thực tế; tính phí giao hàng theo chính sách thống nhất; cập nhật vị trí tài xế định kỳ tiết kiệm tài nguyên; xử lý khi tài xế mất mạng hoặc tắt GPS; không để khách xem vị trí tài xế sau khi đơn hoàn thành.
+* **GPS, khoảng cách & quyền riêng tư vị trí**: Cho phép khách nhập địa chỉ thủ công (`isManualAddress`) nếu không lấy được GPS; kiểm tra tọa độ GPS hợp lệ; cập nhật tọa độ & `last_location_at` của tài xế; phân biệt khoảng cách đường chim bay và khoảng cách đường đi thực tế; tính phí giao hàng theo chính sách thống nhất; cập nhật vị trí tài xế định kỳ tiết kiệm tài nguyên; xử lý khi tài xế mất mạng hoặc tắt GPS; không để khách xem vị trí tài xế sau khi đơn hoàn thành.
 * **Thông báo 4 vai trò theo 7 sự kiện**: Có đơn mới (Cửa hàng); Cửa hàng xác nhận (Khách hàng); Đơn sẵn sàng lấy (Tài xế); Tài xế nhận đơn (Khách hàng, cửa hàng); Tài xế đang giao (Khách hàng); Giao thành công (Khách hàng, cửa hàng); Có đơn bị hủy (Các bên liên quan).
 
 ---
@@ -115,7 +136,7 @@ Dự án được thực hiện độc lập trong **09 tuần (14/12/2026 – 1
 | Hạng mục | Cách xử lý trong MVP |
 | --- | --- |
 | Kiến trúc Backend | **Microservices** gồm 5 service độc lập (Spring Boot 4.2.0, JDK 17), giao tiếp qua REST/HTTP nội bộ và sự kiện nhẹ |
-| Cơ sở dữ liệu | PostgreSQL 18.1 (`fastfood_delivery`, 21 bảng) phân tách quyền sở hữu bảng theo từng service kèm ràng buộc chống xung đột, chống trùng thanh toán, đối soát COD & kiểm tra tọa độ |
+| Cơ sở dữ liệu | PostgreSQL 18.1 (`fastfood_delivery`, 21 bảng) phân tách quyền sở hữu bảng theo từng service với `spring.jpa.hibernate.ddl-auto: validate` kèm ràng buộc chống xung đột, chống trùng thanh toán, đối soát COD & kiểm tra tọa độ |
 | Ứng dụng Client | 1 Web Portal (`RESTAURANT` & `ADMIN` trên Vercel) và 2 ứng dụng Mobile riêng (`mobile/customer-app` và `mobile/driver-app`) |
 | Bản đồ & Định vị | Kết hợp khoảng cách chim bay, tuyến đường/ETA thực tế, nhập địa chỉ thủ công, gửi vị trí định kỳ và ẩn vị trí sau giao xong |
 | Triển khai Cloud | Mỗi Microservice triển khai thành Web Service riêng trên **Render**, Web Frontend triển khai trên **Vercel** |
@@ -128,15 +149,15 @@ Toàn bộ ứng dụng client (`Web` và 2 app `Mobile`) giao tiếp với các
 
 ```mermaid
 flowchart LR
-    WEB["Web Portal (RESTAURANT / ADMIN - Vercel)"] -->|"HTTPS + Bearer JWT"| AUTH["auth-user-service"]
-    CUST["Customer App (Mobile)"] -->|"HTTPS + Bearer JWT"| REST["restaurant-service"]
-    DRV["Driver App (Mobile)"] -->|"HTTPS + Bearer JWT"| ORD["order-payment-service"]
+    WEB["Web Portal (RESTAURANT / ADMIN - Vercel)"] -->|"HTTPS + Bearer JWT"| AUTH["auth-user-service (:8081)"]
+    CUST["Customer App (Mobile)"] -->|"HTTPS + Bearer JWT"| REST["restaurant-service (:8082)"]
+    DRV["Driver App (Mobile)"] -->|"HTTPS + Bearer JWT"| ORD["order-payment-service (:8083)"]
     WEB --> ORD
     CUST --> ORD
-    DRV --> DISP["dispatch-tracking-service"]
+    DRV --> DISP["dispatch-tracking-service (:8084)"]
     ORD <-->|"REST / Events"| REST
     ORD <-->|"REST / Events"| DISP
-    ORD -->|"Events"| INT["interaction-admin-service"]
+    ORD -->|"Events"| INT["interaction-admin-service (:8085)"]
     DISP -->|"Events"| INT
     AUTH --> PG[("PostgreSQL 18.1 (21 tables - isolated by domain)")]
     REST --> PG
@@ -153,7 +174,7 @@ flowchart LR
 | D02 | Tách riêng 2 app Mobile (`mobile/customer-app` và `mobile/driver-app`) cùng 1 Web Portal (`web/`) |
 | D03 | Xác thực stateless bằng JWT (JJWT 0.12.6, HMAC-SHA), kiểm tra vai trò và quyền sở hữu ở từng service |
 | D04 | Xử lý giao dịch phân tán theo trạng thái trung gian (đơn chờ giữ món/thanh toán, lỗi thì hoàn tiền/nhả giữ rõ ràng); dùng `version` và `idempotency_key` chống xung đột & trùng lặp |
-| D05 | Chuẩn hóa toàn bộ JSON trả về theo cấu trúc `ApiResponse<T>` (`success`, `code`, `message`, `data`, `timestamp`) |
+| D05 | Chuẩn hóa toàn bộ JSON trả về theo cấu trúc `ApiResponse<T>` (`success`, `code`, `message`, `data`, `timestamp`) và dùng `spring.jpa.hibernate.ddl-auto: validate` |
 
 ---
 
@@ -165,7 +186,7 @@ flowchart LR
 | **Database** | PostgreSQL 18.1 (`fastfood_delivery`, 21 bảng phân vùng sở hữu theo service) |
 | **Web Frontend** | React / Vite (triển khai trên Vercel) |
 | **Mobile Apps** | 2 ứng dụng riêng biệt: `mobile/customer-app` (Khách hàng) và `mobile/driver-app` (Tài xế) |
-| **Build & Quản lý mã nguồn** | Maven Wrapper (`mvnw` 3.9.9), Git & GitHub |
+| **Build & Quản lý mã nguồn** | Maven Wrapper (`mvnw.cmd` 3.9.9), Git & GitHub |
 | **Triển khai** | Render (Backend Web Services), Vercel (Web Frontend) |
 
 ---
@@ -175,14 +196,23 @@ flowchart LR
 ```text
 du-an-thuc-tap-giao-do-an/
 ├── services/                                     # Hệ thống 5 Microservices (Spring Boot 4.2.0, Java 17)
-│   ├── auth-user-service/                        # Xác thực JWT, người dùng, địa chỉ, hồ sơ tài xế, ví/COD
-│   ├── restaurant-service/                       # Nhà hàng, giờ mở cửa, thực đơn, topping, tồn kho, tìm kiếm/gợi ý
-│   ├── order-payment-service/                    # Đơn hàng, voucher, phí ship, máy trạng thái, COD/online, hoàn tiền
-│   ├── dispatch-tracking-service/                # Điều phối tài xế, tuyến đường/ETA, GPS, OTP/QR, bất thường giao hàng
-│   └── interaction-admin-service/                # Thông báo 7 sự kiện, đánh giá, sự cố, duyệt đối tác, quản trị
+│   ├── auth-user-service/                        # [Port 8081 - Đã hoàn thiện] Auth, User, Address, Driver status & GPS
+│   │   ├── pom.xml
+│   │   ├── mvnw.cmd
+│   │   └── src/main/java/com/rikkei/authuser/
+│   │       ├── auth/                           # Register, Login, Change Password, Logout
+│   │       ├── common/                         # ApiResponse & xử lý chung
+│   │       ├── config/                         # SecurityConfig, JWT filter & provider
+│   │       ├── driver/                         # DriverProfile, status & GPS location APIs
+│   │       └── user/                           # User profile & sổ địa chỉ giao hàng
+│   ├── restaurant-service/                       # [Port 8082 - Sắp triển khai] Nhà hàng, thực đơn, tồn kho, tìm kiếm
+│   ├── order-payment-service/                    # [Port 8083] Đơn hàng, voucher, phí ship, máy trạng thái, thanh toán
+│   ├── dispatch-tracking-service/                # [Port 8084] Điều phối tài xế, tuyến đường/ETA, GPS, OTP/QR
+│   └── interaction-admin-service/                # [Port 8085] Thông báo 7 sự kiện, đánh giá, sự cố, quản trị
 ├── database/
 │   ├── schema.sql                                # Script khởi tạo 21 bảng và ràng buộc khóa ngoại
-│   └── seed.sql                                  # Script nạp dữ liệu mẫu kiểm thử
+│   ├── seed.sql                                  # Script nạp dữ liệu mẫu kiểm thử
+│   └── bosung.sql                                # Script SQL bổ sung ràng buộc PostgreSQL
 ├── docs/                                         # Tài liệu đặc tả yêu cầu (SRS) và sơ đồ ERD
 ├── web/                                          # Ứng dụng Web cho Nhà hàng & Quản trị viên (Vercel)
 ├── mobile/
@@ -205,34 +235,61 @@ du-an-thuc-tap-giao-do-an/
 ### Bước 1: Khởi tạo cơ sở dữ liệu (21 bảng và ràng buộc vận hành)
 
 1. Tạo database tên `fastfood_delivery` trong PostgreSQL 18.1.
-2. Chạy `database/schema.sql` để khởi tạo 21 bảng (bao gồm bảng `users` với 10 cột: `id`, `full_name`, `email`, `phone`, `password_hash`, `role`, `status`, `avatar_url`, `created_at`, `updated_at`) và chạy `database/seed.sql` để nạp dữ liệu mẫu.
+2. Chạy `database/schema.sql` để khởi tạo 21 bảng (bao gồm `users`, `user_addresses` 9 cột: `id`, `user_id`, `recipient_name`, `phone`, `address`, `latitude`, `longitude`, `is_default`, `created_at`; và `driver_profiles` 11 cột: `user_id` PK, `vehicle_plate`, `vehicle_type`, `is_online`, `current_lat`, `current_lng`, `last_location_at`, `rating_avg`, `completed_orders`, `cancelled_orders`, `cod_holding_amount`), chạy `database/seed.sql` và `database/bosung.sql`.
 3. Đảm bảo cơ sở dữ liệu có đầy đủ các cột, ràng buộc và chỉ mục phục vụ kế hoạch vận hành:
    * Trên `orders`: cột `version` chống sửa/xác nhận/hủy đơn xung đột, `is_manual_address`, `delivery_lat`, `delivery_lng`, `delivery_otp` và chỉ mục theo `(restaurant_id, status)`.
    * Trên bảng giao dịch thanh toán (`payments`): cột `idempotency_key` có ràng buộc `UNIQUE` để không cộng tiền hay ghi nhận thanh toán trùng hai lần.
-   * Trên hồ sơ tài xế (`driver_profiles`): cột theo dõi tiền thu hộ COD đang giữ (`cod_holding_amount`) phục vụ tách thu nhập và đối soát nộp lại tiền.
+   * Trên hồ sơ tài xế (`driver_profiles`): cột `cod_holding_amount` theo dõi tiền thu hộ COD đang giữ, `is_online`, `current_lat`, `current_lng`, `last_location_at`.
    * Trên bảng tọa độ/vị trí (`driver_locations`): ràng buộc kiểm tra tọa độ hợp lệ (`latitude` từ -90 đến 90, `longitude` từ -180 đến 180) và chỉ mục truy vấn theo tài xế.
    * Trên tồn kho món ăn & nhận đơn: kiểm tra/trừ tồn kho an toàn không âm khi đặt suất cuối và khóa giao dịch khi tài xế nhận đơn để tránh một đơn có hai người giao.
 
-### Bước 2: Cấu hình và chạy từng Microservice (Local)
-
-Mỗi service trong `services/` có file cấu hình riêng (`application-dev.yml.example` và `application-prod.yml`). Ví dụ chạy `auth-user-service`:
+### Bước 2: Chạy `auth-user-service` trên Local (Port `8081`)
 
 ```powershell
-cd D:\DuAnThucTap\services\auth-user-service
-Copy-Item src\main\resources\application-dev.yml.example src\main\resources\application-dev.yml
+Set-Location "D:\DuAnThucTap\services\auth-user-service"
 .\mvnw.cmd spring-boot:run
 ```
 
-### Bước 3: Kiểm tra hoạt động
+### Bước 3: Kiểm tra hoạt động & ví dụ Request Body (Postman)
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
+Invoke-RestMethod -Uri "http://localhost:8081/api/v1/health"
 ```
+
+* **Thêm địa chỉ (`POST http://localhost:8081/api/v1/users/me/addresses`)**:
+  ```json
+  {
+    "recipientName": "Nguyen Duc Binh",
+    "phone": "0912345678",
+    "address": "123 Tran Phu, Ha Dong, Ha Noi",
+    "isManualAddress": true,
+    "latitude": 20.9721,
+    "longitude": 105.7782,
+    "isDefault": true
+  }
+  ```
+* **Bật/tắt trạng thái tài xế (`PUT http://localhost:8081/api/v1/drivers/me/status`)**:
+  ```json
+  {
+    "isOnline": true,
+    "latitude": 20.9721,
+    "longitude": 105.7782,
+    "vehiclePlate": "29H1-12345",
+    "vehicleType": "MOTORBIKE"
+  }
+  ```
+* **Cập nhật vị trí GPS tài xế (`PATCH http://localhost:8081/api/v1/drivers/me/location`)**:
+  ```json
+  {
+    "latitude": 20.9750,
+    "longitude": 105.7810
+  }
+  ```
 
 ### Triển khai lên Render (Backend) và Vercel (Web)
 
 * **Các Microservices trên Render**:
-  1. Khởi tạo PostgreSQL và thực thi `database/schema.sql` + `database/seed.sql` cùng các ràng buộc/chỉ mục vận hành.
+  1. Khởi tạo PostgreSQL và thực thi `database/schema.sql`, `database/seed.sql`, `database/bosung.sql`.
   2. Tạo **Web Service** riêng cho từng service trong `services/<ten-service>`, **Build Command**: `./mvnw clean package -DskipTests`, **Start Command**: `java -Dspring.profiles.active=prod -jar target/*.jar`.
   3. Khai báo các biến môi trường: `PORT`, `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `APP_JWT_SECRET`, `APP_JWT_EXPIRATION_MS=86400000`, và URL các service liên quan khi gọi chéo nội bộ.
 * **Web Frontend trên Vercel**:
@@ -245,17 +302,17 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 
 * **Chiến lược nhánh Git**:
   * `main`: Nhánh ổn định, chứa mã nguồn đã kiểm thử và sẵn sàng demo/deploy.
-  * `feat/<ten-tinh-nang>`: Nhánh phát triển từng tính năng hoặc service mới.
+  * `feat/<ten-tinh-nang>` (hiện đang làm trên `feat/backend-base-project`): Nhánh phát triển từng tính năng hoặc service mới.
   * `docs/<noi-dung>`: Nhánh cập nhật tài liệu đặc tả, thiết kế cơ sở dữ liệu.
 * **Quy ước Commit**: Sử dụng tiền tố rõ ràng (`chore(...)`, `feat(...)`, `fix(...)`, `docs(...)`).
-* **Chuẩn API & Database**: JSON trả về dùng `camelCase`, cột PostgreSQL dùng `snake_case` và ánh xạ tường minh qua `@Column(name = "...")`. Không truy vấn chéo bảng trực tiếp giữa các service khác nhau.
+* **Chuẩn API & Database**: JSON trả về dùng `camelCase`, cột PostgreSQL dùng `snake_case` và ánh xạ tường minh qua `@Column(name = "...")` với `spring.jpa.hibernate.ddl-auto: validate`. Không truy vấn chéo bảng trực tiếp giữa các service khác nhau.
 
 ---
 
 ## 9. Kiểm thử
 
-* **Kiểm thử biên dịch & khởi động**: Chạy `.\mvnw.cmd test-compile` và `.\mvnw.cmd spring-boot:run` cho từng service để đảm bảo Hibernate `ddl-auto: validate` khớp hoàn toàn với schema PostgreSQL 18.1.
-* **Kiểm thử phân quyền & đồng thời**: Kiểm thử truy cập trái quyền theo từng vai trò, gửi trùng yêu cầu thanh toán (`idempotency_key`), tranh chấp nhận đơn giữa 2 tài xế, mua suất cuối cùng và xác nhận/hủy đơn đồng thời.
+* **Kiểm thử biên dịch & khởi động**: Chạy `.\mvnw.cmd test-compile` và `.\mvnw.cmd spring-boot:run` cho từng service để đảm bảo Hibernate `ddl-auto: validate` khớp hoàn toàn với schema PostgreSQL 18.1 (đã xác nhận thành công trên `auth-user-service` với `user_addresses` 9 cột và `driver_profiles` 11 cột).
+* **Kiểm thử phân quyền & đồng thời**: Kiểm thử truy cập trái quyền theo từng vai trò (đã kiểm thử quyền `DRIVER`, auth/logout, sổ địa chỉ & vị trí GPS trên `auth-user-service`), gửi trùng yêu cầu thanh toán (`idempotency_key`), tranh chấp nhận đơn giữa 2 tài xế, mua suất cuối cùng và xác nhận/hủy đơn đồng thời.
 * **Kiểm thử tích hợp liên-service**: Kiểm thử luồng đặt đơn từ `customer-app` -> `order-payment-service` -> `restaurant-service` -> `dispatch-tracking-service` -> `interaction-admin-service`, kèm timeout/xử lý lỗi khi một service phản hồi chậm.
 
 ---
@@ -272,9 +329,9 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 ## 11. Lộ trình
 
 * **Tuần 1 (14/12/2026 – 20/12/2026)**: Chốt kiến trúc 5 Microservices, ranh giới dữ liệu 21 bảng, hợp đồng API, bổ sung ràng buộc SQL trên PostgreSQL 18.1 và dựng khung base các service.
-* **Tuần 2 – 3**: Xây dựng `auth-user-service` (JWT, 4 vai trò, quyền sở hữu, địa chỉ/GPS, trạng thái tài xế, ví/COD) và `restaurant-service` (quán, giờ mở cửa, thực đơn, tồn kho, tìm kiếm/lọc/gợi ý).
-* **Tuần 4 – 6**: Xây dựng `order-payment-service` (đặt đơn, voucher, phí ship, máy trạng thái `version`, `idempotency_key`, hoàn tiền, chống tranh chấp đồng thời).
-* **Tuần 7 – 8**: Xây dựng `dispatch-tracking-service` (nhận đơn có khóa, ETA/tuyến đường, tối ưu nhiều đơn, OTP/QR, ẩn vị trí sau giao xong, xử lý mất GPS/mạng) và `interaction-admin-service` (thông báo 7 sự kiện, đánh giá, phát hiện bất thường, quản trị), đồng thời làm Web Portal & 2 App Mobile (`customer-app`, `driver-app`).
+* **Tuần 2 – 3**: Hoàn thiện `auth-user-service` (port `8081`: JWT, auth/logout, hồ sơ, địa chỉ/GPS, trạng thái tài xế & cập nhật vị trí GPS — **đã xong & đẩy Git**) và triển khai tiếp `restaurant-service` (port `8082`: quán, giờ mở cửa, thực đơn, tồn kho, tìm kiếm/lọc/gợi ý).
+* **Tuần 4 – 6**: Xây dựng `order-payment-service` (port `8083`: đặt đơn, voucher, phí ship, máy trạng thái `version`, `idempotency_key`, hoàn tiền, chống tranh chấp đồng thời).
+* **Tuần 7 – 8**: Xây dựng `dispatch-tracking-service` (port `8084`: nhận đơn có khóa, ETA/tuyến đường, tối ưu nhiều đơn, OTP/QR, ẩn vị trí sau giao xong, xử lý mất GPS/mạng) và `interaction-admin-service` (port `8085`: thông báo 7 sự kiện, đánh giá, phát hiện bất thường, quản trị), đồng thời làm Web Portal & 2 App Mobile (`customer-app`, `driver-app`).
 * **Tuần 9 (đến 19/02/2027)**: Triển khai từng service lên Render, Web lên Vercel, kiểm thử tích hợp liên-service, xử lý cold start và nghiệm thu dự án.
 
 ---
@@ -292,6 +349,7 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 * `docs/erd.drawio`: Sơ đồ thực thể liên kết (ERD) 21 bảng của hệ thống.
 * `database/schema.sql`: Mã nguồn DDL khởi tạo cơ sở dữ liệu `fastfood_delivery` (21 bảng).
 * `database/seed.sql`: Dữ liệu mẫu phục vụ phát triển và kiểm thử.
+* `database/bosung.sql`: Script SQL bổ sung ràng buộc PostgreSQL.
 
 ---
 
@@ -312,3 +370,4 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health"
 * **Đơn vị thực tập**: Rikkei Education (Lớp PM28.11)
 * **Thời gian thực hiện**: 14/12/2026 – 19/02/2027
 * **Repository**: `https://github.com/nguyenducbinh16/du-an-thuc-tap-giao-do-an`
+* **Nhánh hiện tại**: `feat/backend-base-project`
