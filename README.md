@@ -55,7 +55,7 @@ Hệ thống được phân tách thành **5 Microservices độc lập** theo �
 | # | Microservice | Port | Trạng thái | Trách nhiệm chính |
 | --- | --- | :---: | :---: | :--- |
 | 1 | `auth-user-service` | `8081` | **Đã hoàn thiện & đẩy Git (`feat/backend-base-project`)** | Đăng ký, đăng nhập, đổi mật khẩu, đăng xuất JWT stateless (`CUSTOMER`, `RESTAURANT`, `DRIVER`, `ADMIN`), kiểm tra quyền sở hữu tài nguyên, quản lý hồ sơ (`GET/PUT /api/v1/users/me`), sổ địa chỉ (`GET/POST/DELETE /api/v1/users/me/addresses` với cờ `isManualAddress` & kiểm tra tọa độ GPS), trạng thái tài xế (`GET/PUT /api/v1/drivers/me/status`), cập nhật vị trí GPS (`PATCH /api/v1/drivers/me/location`), ví/thu nhập & đối soát COD |
-| 2 | `restaurant-service` | `8082` | Sắp triển khai | Quản lý nhà hàng, khung giờ mở cửa, bán kính/khu vực giao, danh mục, món ăn, topping, kiểm soát tồn kho (trừ/khóa suất cuối) & tìm kiếm/lọc/sắp xếp/gợi ý |
+| 2 | `restaurant-service` | `8082` | đã triển khai | Quản lý nhà hàng, khung giờ mở cửa, bán kính/khu vực giao, danh mục, món ăn, topping, kiểm soát tồn kho (trừ/khóa suất cuối) & tìm kiếm/lọc/sắp xếp/gợi ý |
 | 3 | `order-payment-service` | `8083` | Chưa triển khai | Tính khoảng cách/phí ship, kiểm tra đơn tối thiểu & mã giảm giá, tính tổng tiền, máy trạng thái đơn (`version` chống xung đột), thanh toán COD/online, `idempotency_key` chống thanh toán trùng & hoàn tiền |
 | 4 | `dispatch-tracking-service` | `8084` | Chưa triển khai | Tìm tài xế gần nhất & phân phối đơn, khóa giao dịch tránh 1 đơn có 2 tài xế, giới hạn thời gian nhận/giao đơn, tuyến đường & ETA, tối ưu nhiều đơn, phát hiện giao hàng bất thường, xác minh OTP/QR, cập nhật vị trí định kỳ/mất mạng & ẩn vị trí sau khi đơn hoàn thành |
 | 5 | `interaction-admin-service` | `8085` | Chưa triển khai | Đẩy/lưu thông báo 7 sự kiện cho 4 vai trò, đánh giá cửa hàng & tài xế, phát hiện đơn bất thường, báo cáo sự cố, phê duyệt đối tác & giám sát hệ thống |
@@ -205,7 +205,16 @@ du-an-thuc-tap-giao-do-an/
 │   │       ├── config/                         # SecurityConfig, JWT filter & provider
 │   │       ├── driver/                         # DriverProfile, status & GPS location APIs
 │   │       └── user/                           # User profile & sổ địa chỉ giao hàng
-│   ├── restaurant-service/                       # [Port 8082 - Sắp triển khai] Nhà hàng, thực đơn, tồn kho, tìm kiếm
+│   ├── restaurant-service/                       # [Port 8082 - Đã hoàn thiện] Nhà hàng, danh mục, món ăn, tồn kho & internal APIs
+│   │   ├── pom.xml
+│   │   ├── mvnw.cmd
+│   │   └── src/main/java/com/rikkei/restaurant/
+│   │       ├── controller/                     # Restaurant, Category, Product, Inventory & Internal controllers
+│   │       ├── dto/                            # Request/Response DTOs (basePrice, isAvailable, ...)
+│   │       ├── entity/                         # JPA entities (Restaurant, Category, Product, Inventory)
+│   │       ├── repository/                     # Spring Data JPA repositories
+│   │       ├── security/                       # JwtService, JwtAuthenticationFilter (HS384 + JdbcTemplate userId fallback)
+│   │       └── service/                        # Nghiệp vụ quán, thực đơn, tồn kho & reserve/release
 │   ├── order-payment-service/                    # [Port 8083] Đơn hàng, voucher, phí ship, máy trạng thái, thanh toán
 │   ├── dispatch-tracking-service/                # [Port 8084] Điều phối tài xế, tuyến đường/ETA, GPS, OTP/QR
 │   └── interaction-admin-service/                # [Port 8085] Thông báo 7 sự kiện, đánh giá, sự cố, quản trị
@@ -220,6 +229,7 @@ du-an-thuc-tap-giao-do-an/
 │   └── driver-app/                               # Ứng dụng Mobile dành riêng cho Tài xế
 ├── .gitignore
 └── README.md
+
 ```
 
 ---
