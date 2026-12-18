@@ -244,57 +244,24 @@ du-an-thuc-tap-giao-do-an/
 
 ### Bước 1: Khởi tạo cơ sở dữ liệu (21 bảng và ràng buộc vận hành)
 
-1. Tạo database tên `fastfood_delivery` trong PostgreSQL 18.1.
-2. Chạy `database/schema.sql` để khởi tạo 21 bảng (bao gồm `users`, `user_addresses` 9 cột: `id`, `user_id`, `recipient_name`, `phone`, `address`, `latitude`, `longitude`, `is_default`, `created_at`; và `driver_profiles` 11 cột: `user_id` PK, `vehicle_plate`, `vehicle_type`, `is_online`, `current_lat`, `current_lng`, `last_location_at`, `rating_avg`, `completed_orders`, `cancelled_orders`, `cod_holding_amount`), chạy `database/seed.sql` và `database/bosung.sql`.
-3. Đảm bảo cơ sở dữ liệu có đầy đủ các cột, ràng buộc và chỉ mục phục vụ kế hoạch vận hành:
-   * Trên `orders`: cột `version` chống sửa/xác nhận/hủy đơn xung đột, `is_manual_address`, `delivery_lat`, `delivery_lng`, `delivery_otp` và chỉ mục theo `(restaurant_id, status)`.
-   * Trên bảng giao dịch thanh toán (`payments`): cột `idempotency_key` có ràng buộc `UNIQUE` để không cộng tiền hay ghi nhận thanh toán trùng hai lần.
-   * Trên hồ sơ tài xế (`driver_profiles`): cột `cod_holding_amount` theo dõi tiền thu hộ COD đang giữ, `is_online`, `current_lat`, `current_lng`, `last_location_at`.
-   * Trên bảng tọa độ/vị trí (`driver_locations`): ràng buộc kiểm tra tọa độ hợp lệ (`latitude` từ -90 đến 90, `longitude` từ -180 đến 180) và chỉ mục truy vấn theo tài xế.
-   * Trên tồn kho món ăn & nhận đơn: kiểm tra/trừ tồn kho an toàn không âm khi đặt suất cuối và khóa giao dịch khi tài xế nhận đơn để tránh một đơn có hai người giao.
+Tạo database tên fastfood_delivery trong PostgreSQL 18.1.
+Thực thi lần lượt database/schema.sql, database/seed.sql và database/bosung.sql.
 
 ### Bước 2: Chạy `auth-user-service` trên Local (Port `8081`)
 
+*auth-user-service (Port 8081)
 ```powershell
 Set-Location "D:\DuAnThucTap\services\auth-user-service"
 .\mvnw.cmd spring-boot:run
 ```
-
-### Bước 3: Kiểm tra hoạt động & ví dụ Request Body (Postman)
-
+*restaurant-service (Port 8082)
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8081/api/v1/health"
+Set-Location "D:\DuAnThucTap\services\restaurant-service"
+$env:APP_JWT_SECRET = "<JWT_SECRET_KHOP_AUTH_USER_SERVICE>"
+$env:INTERNAL_API_KEY = "dev-internal-key"
+.\mvnw.cmd spring-boot:run
 ```
 
-* **Thêm địa chỉ (`POST http://localhost:8081/api/v1/users/me/addresses`)**:
-  ```json
-  {
-    "recipientName": "Nguyen Duc Binh",
-    "phone": "0912345678",
-    "address": "123 Tran Phu, Ha Dong, Ha Noi",
-    "isManualAddress": true,
-    "latitude": 20.9721,
-    "longitude": 105.7782,
-    "isDefault": true
-  }
-  ```
-* **Bật/tắt trạng thái tài xế (`PUT http://localhost:8081/api/v1/drivers/me/status`)**:
-  ```json
-  {
-    "isOnline": true,
-    "latitude": 20.9721,
-    "longitude": 105.7782,
-    "vehiclePlate": "29H1-12345",
-    "vehicleType": "MOTORBIKE"
-  }
-  ```
-* **Cập nhật vị trí GPS tài xế (`PATCH http://localhost:8081/api/v1/drivers/me/location`)**:
-  ```json
-  {
-    "latitude": 20.9750,
-    "longitude": 105.7810
-  }
-  ```
 
 ### Triển khai lên Render (Backend) và Vercel (Web)
 
@@ -375,9 +342,9 @@ Invoke-RestMethod -Uri "http://localhost:8081/api/v1/health"
 
 | Thành viên | Vai trò | Phạm vi phụ trách |
 | --- | --- | --- |
-| **Nguyễn Đức Bình** | Full-stack Developer (Thực hiện độc lập) | Phân tích thiết kế hệ thống (SRS, ERD 21 bảng), phát triển 5 Microservices (Spring Boot), Web Portal, 2 App Mobile (`customer-app`, `driver-app`) và triển khai Render/Vercel |
+| **Nguyễn Đức Bình** | Thực hiện độc lập | Phân tích thiết kế hệ thống (SRS, ERD 21 bảng), phát triển 5 Microservices (Spring Boot), Web Portal, 2 App Mobile (`customer-app`, `driver-app`) và triển khai Render/Vercel |
 
-* **Đơn vị thực tập**: Rikkei Education (Lớp PM28.11)
+* **Đơn vị thực tập**: Rikkei Education 
 * **Thời gian thực hiện**: 14/12/2026 – 19/02/2027
 * **Repository**: `https://github.com/nguyenducbinh16/du-an-thuc-tap-giao-do-an`
-* **Nhánh hiện tại**: `feat/backend-base-project`
+
