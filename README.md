@@ -32,6 +32,8 @@ Hành trình xử lý một đơn hàng trên hệ thống:
 
 ```text
 Khách đặt món (CUSTOMER) -> Nhà hàng xác nhận & chuẩn bị (RESTAURANT) -> Tài xế nhận & giao (DRIVER) -> Hoàn tất & Đánh giá
+```
+
 Repository: https://github.com/nguyenducbinh16/du-an-thuc-tap-giao-do-an.git
 Nhánh hiện tại: feat/backend-base-project
 Vai trò người dùng
