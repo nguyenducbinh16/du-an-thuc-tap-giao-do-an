@@ -1,0 +1,22 @@
+﻿server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: restaurant-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/fastfood_delivery}
+    username: postgres
+    password: 123456
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:ChangeThisSecretKeyToAtLeast32CharactersLongForHMACSHA256}
+  internal:
+    api-key: ${INTERNAL_API_KEY:dev-internal-key}
