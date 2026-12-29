@@ -1,14 +1,17 @@
 
 
 -- 1. Người dùng (1 Admin, 2 Chủ quán, 2 Tài xế, 2 Khách hàng)
+
 INSERT INTO users (full_name, email, phone, password_hash, role, status) VALUES
-('Nguyễn Đức Bình (Admin)', 'admin@fastfood.vn', '0901000001', '$2a$10$dummyhashadmin123456789012345678901234567890', 'ADMIN', 'ACTIVE'),
-('Trần Văn Hùng (Chủ quán)', 'owner.burger@fastfood.vn', '0901000002', '$2a$10$dummyhashowner123456789012345678901234567890', 'RESTAURANT', 'ACTIVE'),
-('Lê Thị Mai (Chủ quán)', 'owner.chicken@fastfood.vn', '0901000003', '$2a$10$dummyhashowner223456789012345678901234567890', 'RESTAURANT', 'ACTIVE'),
-('Phạm Minh Tuấn (Tài xế)', 'driver1@fastfood.vn', '0902000001', '$2a$10$dummyhashdriver13456789012345678901234567890', 'DRIVER', 'ACTIVE'),
-('Hoàng Quốc Bảo (Tài xế)', 'driver2@fastfood.vn', '0902000002', '$2a$10$dummyhashdriver23456789012345678901234567890', 'DRIVER', 'ACTIVE'),
-('Nguyễn Thu Hà (Khách)', 'customer1@fastfood.vn', '0903000001', '$2a$10$dummyhashcust1234567890123456789012345678901', 'CUSTOMER', 'ACTIVE'),
-('Đỗ Gia Huy (Khách)', 'customer2@fastfood.vn', '0903000002', '$2a$10$dummyhashcust2234567890123456789012345678901', 'CUSTOMER', 'ACTIVE');
+('Nguyễn Đức Bình (Admin)', 'admin@fastfood.vn', '0901000001', crypt('123456', gen_salt('bf', 10)), 'ADMIN', 'ACTIVE'),
+('Trần Văn Hùng (Chủ quán)', 'owner.burger@fastfood.vn', '0901000002', crypt('123456', gen_salt('bf', 10)), 'RESTAURANT', 'ACTIVE'),
+('Lê Thị Mai (Chủ quán)', 'owner.chicken@fastfood.vn', '0901000003', crypt('123456', gen_salt('bf', 10)), 'RESTAURANT', 'ACTIVE'),
+('Phạm Minh Tuấn (Tài xế)', 'driver1@fastfood.vn', '0902000001', crypt('123456', gen_salt('bf', 10)), 'DRIVER', 'ACTIVE'),
+('Hoàng Quốc Bảo (Tài xế)', 'driver2@fastfood.vn', '0902000002', crypt('123456', gen_salt('bf', 10)), 'DRIVER', 'ACTIVE'),
+('Nguyễn Thu Hà (Khách)', 'customer1@fastfood.vn', '0903000001', crypt('123456', gen_salt('bf', 10)), 'CUSTOMER', 'ACTIVE'),
+('Đỗ Gia Huy (Khách)', 'customer2@fastfood.vn', '0903000002', crypt('123456', gen_salt('bf', 10)), 'CUSTOMER', 'ACTIVE');
+
+
 
 -- 2. Địa chỉ giao hàng của khách (user_addresses)
 INSERT INTO user_addresses (user_id, recipient_name, phone, address, latitude, longitude, is_default) VALUES
