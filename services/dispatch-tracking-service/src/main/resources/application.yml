@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8084}
+
+spring:
+  application:
+    name: dispatch-tracking-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/fastfood_delivery}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:none}
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:ChangeThisSecretKeyToAtLeast32CharactersLongForHMACSHA256}
+  dispatch:
+    avg-speed-kmh: 25.0
+    otp-ttl-minutes: 30
+  clients:
+    auth-user-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+    restaurant-url: ${RESTAURANT_SERVICE_URL:http://localhost:8082}
+    order-payment-url: ${ORDER_PAYMENT_SERVICE_URL:http://localhost:8083}

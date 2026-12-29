@@ -1,0 +1,30 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: interaction-admin-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fastfood_delivery}
+    username: postgres
+    password: 123456
+  sql:
+    init:
+      mode: never
+  jpa:
+    defer-datasource-initialization: false
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: LocalDevSecretKeyForJwtSigningMustBeAtLeast32CharsLong!
+  clients:
+    auth-user-url: ${AUTH_USER_SERVICE_URL:http://localhost:8081}
+    restaurant-url: ${RESTAURANT_SERVICE_URL:http://localhost:8082}
+    order-payment-url: ${ORDER_PAYMENT_SERVICE_URL:http://localhost:8083}
+    dispatch-tracking-url: ${DISPATCH_TRACKING_SERVICE_URL:http://localhost:8084}

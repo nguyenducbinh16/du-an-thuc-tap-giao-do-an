@@ -29,6 +29,7 @@ public class RestaurantDtos {
 
     public record CategoryRequest(
             @NotBlank String name,
+            String description,
             Integer sortOrder
     ) {}
 
@@ -43,6 +44,17 @@ public class RestaurantDtos {
             LocalTime serveStart,
             LocalTime serveEnd,
             Integer initialStock
+    ) {}
+
+    public record UpdateProductRequest(
+            Long categoryId,
+            @NotBlank String name,
+            String description,
+            @NotNull @DecimalMin("0.0") BigDecimal basePrice,
+            String imageUrl,
+            Boolean isBestSeller,
+            LocalTime serveStart,
+            LocalTime serveEnd
     ) {}
 
     public record AvailabilityRequest(

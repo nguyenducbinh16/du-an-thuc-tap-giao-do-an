@@ -8,6 +8,7 @@ import com.rikkei.restaurant.dto.RestaurantDtos.RatingSummaryRequest;
 import com.rikkei.restaurant.dto.RestaurantDtos.ReserveItemRequest;
 import com.rikkei.restaurant.dto.RestaurantDtos.StatusRequest;
 import com.rikkei.restaurant.dto.RestaurantDtos.StockAdjustRequest;
+import com.rikkei.restaurant.dto.RestaurantDtos.UpdateProductRequest;
 import com.rikkei.restaurant.dto.RestaurantDtos.UpdateRestaurantRequest;
 import com.rikkei.restaurant.dto.RestaurantDtos.ValidateCartRequest;
 import com.rikkei.restaurant.entity.Category;
@@ -19,6 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -158,12 +160,50 @@ public class RestaurantController {
         return ApiResponse.ok("Category created", service.createCategory(userId(auth), req));
     }
 
+    @PutMapping("/restaurants/me/categories/{categoryId}")
+    public ApiResponse<Category> updateCategory(
+            Authentication auth,
+            @PathVariable Long categoryId,
+            @Valid @RequestBody CategoryRequest req
+    ) {
+        return ApiResponse.ok("Category updated",
+                service.updateCategory(userId(auth), isAdmin(auth), categoryId, req));
+    }
+
+    @DeleteMapping("/restaurants/me/categories/{categoryId}")
+    public ApiResponse<Void> deleteCategory(
+            Authentication auth,
+            @PathVariable Long categoryId
+    ) {
+        service.deleteCategory(userId(auth), isAdmin(auth), categoryId);
+        return ApiResponse.ok("Category deleted", null);
+    }
+
     @PostMapping("/restaurants/me/products")
     public ApiResponse<Product> createProduct(
             Authentication auth,
             @Valid @RequestBody ProductRequest req
     ) {
         return ApiResponse.ok("Product created", service.createProduct(userId(auth), req));
+    }
+
+    @PutMapping("/restaurants/me/products/{productId}")
+    public ApiResponse<Product> updateProduct(
+            Authentication auth,
+            @PathVariable Long productId,
+            @Valid @RequestBody UpdateProductRequest req
+    ) {
+        return ApiResponse.ok("Product updated",
+                service.updateProduct(userId(auth), isAdmin(auth), productId, req));
+    }
+
+    @DeleteMapping("/restaurants/me/products/{productId}")
+    public ApiResponse<Void> deleteProduct(
+            Authentication auth,
+            @PathVariable Long productId
+    ) {
+        service.deleteProduct(userId(auth), isAdmin(auth), productId);
+        return ApiResponse.ok("Product deleted", null);
     }
 
     @PatchMapping("/products/{id}/availability")

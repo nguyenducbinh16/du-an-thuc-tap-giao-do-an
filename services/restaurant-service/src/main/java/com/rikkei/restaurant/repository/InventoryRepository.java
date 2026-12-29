@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     List<Inventory> findByRestaurantId(Long restaurantId);
+    void deleteByProductId(Long productId);
 }

@@ -24,13 +24,23 @@ public class JwtTokenProvider {
     }
 
     public String generateToken(String email, String role) {
+        return generateToken(null, email, role);
+    }
+
+    public String generateToken(Long userId, String email, String role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + jwtExpirationMs);
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(email)
                 .claim("role", role)
                 .issuedAt(now)
-                .expiration(expiry)
+                .expiration(expiry);
+
+        if (userId != null) {
+            builder.claim("userId", userId);
+        }
+
+        return builder
                 .signWith(getSigningKey())
                 .compact();
     }

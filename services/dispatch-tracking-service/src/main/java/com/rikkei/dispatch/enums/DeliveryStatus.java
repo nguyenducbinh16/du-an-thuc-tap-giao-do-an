@@ -1,0 +1,6 @@
+package com.rikkei.dispatch.enums;
+
+public enum DeliveryStatus {
+    PENDING, ASSIGNED, ACCEPTED, PICKING_UP, ARRIVED_AT_RESTAURANT,
+    PICKED_UP, DELIVERING, ARRIVED_AT_CUSTOMER, DELIVERED, FAILED, CANCELLED
+}

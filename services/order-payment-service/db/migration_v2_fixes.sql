@@ -1,0 +1,5 @@
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_code VARCHAR(120);
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(120);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_payments_idempotency_key ON payments(idempotency_key) WHERE idempotency_key IS NOT NULL;

@@ -1,0 +1,39 @@
+server:
+  port: ${PORT:8083}
+
+spring:
+  application:
+    name: order-payment-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/fastfood_delivery}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:none}
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:ChangeThisSecretKeyToAtLeast32CharactersLongForHMACSHA256}
+  internal:
+    api-key: ${INTERNAL_API_KEY:dev-internal-key}
+  services:
+    restaurant-url: ${RESTAURANT_SERVICE_URL:http://localhost:8082}
+  order:
+    strict-menu-price-check: ${STRICT_MENU_PRICE_CHECK:false}
+  payment:
+    allow-manual-gateway-pay: ${ALLOW_MANUAL_GATEWAY_PAY:true}
+    vnpay:
+      tmn-code: ${VNPAY_TMN_CODE:DEMOV210}
+      hash-secret: ${VNPAY_HASH_SECRET:CHANGEME_VNPAY_SECRET}
+      pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      return-url: ${VNPAY_RETURN_URL:http://localhost:8083/api/v1/payments/vnpay/return}
+    momo:
+      partner-code: ${MOMO_PARTNER_CODE:MOMO}
+      access-key: ${MOMO_ACCESS_KEY:CHANGEME_MOMO_ACCESS_KEY}
+      secret-key: ${MOMO_SECRET_KEY:CHANGEME_MOMO_SECRET_KEY}
+      pay-url: ${MOMO_PAY_URL:https://test-payment.momo.vn/v2/gateway/api/create}
+      ipn-url: ${MOMO_IPN_URL:http://localhost:8083/api/v1/payments/momo/ipn}

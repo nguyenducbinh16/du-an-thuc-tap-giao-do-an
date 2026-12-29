@@ -78,7 +78,11 @@ public class AuthService {
     }
 
     private LoginResponse buildLoginResponse(User user) {
-        String token = jwtTokenProvider.generateToken(user.getEmail(), user.getRole().name());
+        String token = jwtTokenProvider.generateToken(
+                user.getId(),
+                user.getEmail(),
+                user.getRole().name()
+        );
         return LoginResponse.builder()
                 .token(token)
                 .tokenType("Bearer")
